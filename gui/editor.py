@@ -124,8 +124,38 @@ class CodeEditor(ctk.CTkTextbox):
         
         return self.get(start_pos, end_pos)
     
+    def apply_treesitter_highlighting(self, language="python"):
+        """Apply tree-sitter based syntax highlighting"""
+        try:
+            from parser.highlighter import SyntaxHighlighter
+            
+            content = self.get("1.0", "end-1c")
+            if not content.strip():
+                return
+            
+            highlighter = SyntaxHighlighter(language)
+            highlights = highlighter.get_highlights(content)
+            
+            for tag in ["keyword", "string", "comment", "function", "number"]:
+                self._textbox.tag_remove(tag, "1.0", "end")
+            
+            for highlight in highlights:
+                if "start" in highlight and "end" in highlight:
+                    start_line = content[:highlight["start"]].count('\n') + 1
+                    start_col = highlight["start"] - content[:highlight["start"]].rfind('\n') - 1
+                    end_line = content[:highlight["end"]].count('\n') + 1
+                    end_col = highlight["end"] - content[:highlight["end"]].rfind('\n') - 1
+                    
+                    start_pos = f"{start_line}.{start_col}"
+                    end_pos = f"{end_line}.{end_col}"
+                    
+                    self._textbox.tag_add(highlight["tag"], start_pos, end_pos)
+        except Exception as e:
+            print(f"Tree-sitter highlighting error: {e}")
+            self.apply_basic_highlighting()
+    
     def apply_basic_highlighting(self):
-        """Apply basic keyword highlighting"""
+        """Apply basic keyword highlighting (fallback)"""
         content = self.get("1.0", "end")
         
         keywords = ["def", "class", "if", "else", "elif", "for", "while", "return", 
@@ -133,7 +163,7 @@ class CodeEditor(ctk.CTkTextbox):
                    "function", "var", "let", "const", "public", "private", "static"]
         
         for tag in ["keyword", "string", "comment"]:
-            self.tag_remove(tag, "1.0", "end")
+            self._textbox.tag_remove(tag, "1.0", "end")
         
         for keyword in keywords:
             start = "1.0"
@@ -142,5 +172,5 @@ class CodeEditor(ctk.CTkTextbox):
                 if not pos:
                     break
                 end_pos = f"{pos}+{len(keyword)}c"
-                self.tag_add("keyword", pos, end_pos)
+                self._textbox.tag_add("keyword", pos, end_pos)
                 start = end_pos

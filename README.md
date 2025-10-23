@@ -7,10 +7,11 @@ A fully-featured desktop IDE built with Python, featuring intelligent code compl
 ### Core IDE Functionality
 - **Modern GUI Interface**: Built with CustomTkinter for a clean, modern appearance
 - **Multi-language Support**: Python, JavaScript, Java, C++, C, Go, Rust, PHP, Ruby, TypeScript
-- **Syntax Highlighting**: Real-time keyword highlighting for all supported languages
+- **Tree-sitter Syntax Highlighting**: Parser-based syntax highlighting for Python, JavaScript, Java, C++/C, Go, and Rust
+- **Fallback Highlighting**: Basic keyword highlighting for PHP, Ruby, and other languages without tree-sitter parsers
 - **Code Execution**: Run code directly from the editor with 3-second timeout safety
 - **Output Console**: View execution results, errors, and warnings in color-coded output
-- **File Management**: Open, save, and edit multiple file types
+- **File Management**: Open, save, and edit single files with recent files tracking
 - **Line Numbers**: Visual line numbering with the editor
 
 ### Intelligent Features
@@ -121,14 +122,15 @@ This is a desktop GUI application that may have limited display capabilities in 
 
 ## Future Enhancements
 
-- Advanced tree-sitter based syntax highlighting
+- **Multiple Tab Support**: TabManager class exists (gui/tabs.py) but needs UI integration
 - Debugger with breakpoints and step-through execution
 - Variable inspection panels
 - Code folding functionality
 - Function/class tree view
 - Git integration
 - Plugin system for extensibility
-- Full ML model integration (when resources allow)
+- Full ML model integration with local transformer models (when resources allow)
+- Tree-sitter parsers for additional languages (PHP, Ruby, TypeScript)
 
 ## Development
 

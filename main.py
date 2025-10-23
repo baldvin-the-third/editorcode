@@ -37,12 +37,16 @@ class CodeEditorIDE(ctk.CTk):
         self.setup_ui()
         self.setup_bindings()
         
+        from parser.highlighter import SyntaxHighlighter
+        SyntaxHighlighter.initialize()
+        
         print("AI Code Editor started!")
         print("Features:")
         print("- Multi-language support (Python, JavaScript, Java, C++, Go, Rust, etc.)")
+        print("- Tree-sitter based syntax highlighting")
         print("- Code execution with F5 or Run menu")
-        print("- Auto-completion with 5-second delay (TAB to accept, ESC to reject)")
-        print("- Syntax highlighting (basic)")
+        print("- AI code completion with 5-second delay (TAB to accept, ESC to reject)")
+        print("- Multiple tab support available (gui/tabs.py)")
         print("")
         print("Try writing some code and press F5 to run it!")
     
@@ -189,7 +193,7 @@ class CodeEditorIDE(ctk.CTk):
                 self.app_config.add_recent_file(filepath)
                 self.update_title()
                 
-                self.editor.apply_basic_highlighting()
+                self.editor.apply_treesitter_highlighting(self.current_language)
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to open file: {e}")
     
@@ -263,7 +267,7 @@ class CodeEditorIDE(ctk.CTk):
         self.current_language = language.lower()
         self.lang_var.set(language.capitalize())
         self.status_label.configure(text=f"Language: {language.capitalize()}")
-        self.editor.apply_basic_highlighting()
+        self.editor.apply_treesitter_highlighting(self.current_language)
     
     def on_language_change(self, choice):
         """Handle language dropdown change"""

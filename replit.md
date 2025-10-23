@@ -9,7 +9,7 @@ A fully-featured desktop IDE application built with Python and CustomTkinter, fe
 The IDE is successfully implemented and running with the following features:
 - ✅ CustomTkinter-based GUI with modern dark/light themes
 - ✅ Multi-language support (Python, JavaScript, Java, C++, C, Go, Rust, PHP, Ruby)
-- ✅ Real-time syntax highlighting (basic keyword-based)
+- ✅ **Tree-sitter based syntax highlighting** (Python, JavaScript, Java, C++, Go, Rust) - fully functional
 - ✅ Code execution engine with subprocess isolation and 3-second timeout
 - ✅ Output console with color-coded success/error messages
 - ✅ Rule-based code completion with 5-second debounce trigger
@@ -19,6 +19,7 @@ The IDE is successfully implemented and running with the following features:
 - ✅ Line numbers and cursor position tracking
 - ✅ Menu bar with File, Edit, Run, and Settings menus
 - ✅ Keyboard shortcuts (Ctrl+N, Ctrl+O, Ctrl+S, F5, etc.)
+- ✅ TabManager class for multiple file tabs (available for integration)
 
 ## Architecture
 
@@ -56,11 +57,17 @@ The IDE is successfully implemented and running with the following features:
 - Implemented complete IDE structure with organized modules
 - Created GUI with CustomTkinter (menu bar, toolbar, editor, console, status bar)
 - Built multi-language execution engine supporting 9+ languages
-- Added rule-based code completion with debounce trigger
+- **Integrated tree-sitter syntax highlighting** with proper Language and Parser API usage
+- Installed tree-sitter language parsers (python, javascript, java, cpp, go, rust)
+- Created SyntaxHighlighter class with tree traversal and token tagging
+- Added `apply_treesitter_highlighting()` method to CodeEditor with fallback to basic highlighting
+- Implemented TabManager class for multiple file editing support
+- Added rule-based code completion with 5-second debounce trigger
 - Implemented file operations (new, open, save, save as)
 - Fixed naming collision between Config object and tk.config() method
 - Resolved CTkTextbox tag configuration by accessing internal _textbox widget
-- Successfully launched application in Replit environment
+- Fixed Parser initialization to use correct tree-sitter 0.25.x API: `Parser(Language(...))`
+- Successfully launched application in Replit environment with all parsers initialized
 
 ## Technical Decisions
 
@@ -88,11 +95,11 @@ The IDE is successfully implemented and running with the following features:
 ## Known Limitations
 
 1. **GUI Display**: Desktop GUIs have limited support in Replit web environment
-2. **ML Models**: Large transformer models (Code Llama, DeepSeek) not loaded due to memory
-3. **Syntax Highlighting**: Currently using basic keyword matching instead of tree-sitter parsing
-4. **Debugging**: Advanced debugging features (breakpoints, step-through) not yet implemented
-5. **Code Folding**: Not implemented yet
-6. **Multiple Tabs**: Single file editing only (no tab management)
+2. **ML Models**: Large transformer models (Code Llama, DeepSeek) not loaded due to memory constraints - using rule-based completion instead
+3. **Multiple Tabs**: TabManager infrastructure exists but not integrated into UI - single file editing only
+4. **Tree-sitter Coverage**: Only 6 languages have tree-sitter parsers (Python, JS, Java, C++, Go, Rust) - others use fallback highlighting  
+5. **Debugging**: Advanced debugging features (breakpoints, step-through) not yet implemented
+6. **Code Folding**: Not implemented yet
 
 ## Future Enhancements
 
