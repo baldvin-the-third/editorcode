@@ -1,0 +1,475 @@
+Project Overview
+Build a fully-featured AI-powered code editor in Python with intelligent code completion, multi-language support, syntax highlighting, code execution, debugging capabilities, and an integrated IDE interface. The application should use local machine learning models and generative AI for context-aware code suggestions without relying on external APIs.
+
+Core Requirements
+1. IDE Interface (GUI)
+Framework: Use CustomTkinter or Tkinter for the graphical interface to ensure cross-platform compatibility (Windows, macOS, Linux).
+
+Layout Components:
+
+Menu Bar: File operations (New, Open, Save, Save As, Exit), Edit operations (Undo, Redo, Cut, Copy, Paste), Run operations (Execute Code, Debug), Settings (Theme, Language Selection)
+
+Toolbar: Quick-access buttons for common operations (Run, Debug, Stop, Language Selector)
+
+Code Editor Panel: Main text editing area with:
+
+Line numbering on the left
+
+Scrollable text widget supporting large files
+
+Tab support for multiple file editing
+
+Syntax highlighting using tree-sitter parser library
+
+Auto-indentation and bracket matching
+
+Output Console: Bottom panel displaying:
+
+Program execution output (stdout/stderr)
+
+Compilation errors
+
+Debug messages
+
+Clear output button
+
+Status Bar: Display current line/column, file encoding, selected language, cursor position
+
+Design: Modern, clean UI with support for light/dark themes. Resizable panels with splitters between editor and console.
+
+2. Multi-Language Support
+Supported Languages: Python, JavaScript, Java, C++, C, Go, Rust, PHP, Ruby, TypeScript, HTML/CSS
+
+Implementation Strategy:
+
+Use tree-sitter Python bindings (tree-sitter + language-specific parsers like tree-sitter-python, tree-sitter-javascript, etc.) for parsing and syntax highlighting
+
+Create language configuration files storing:
+
+File extensions (.py, .js, .java, etc.)
+
+Syntax highlighting rules and color schemes
+
+Comment syntax for each language
+
+Indentation rules (spaces vs tabs, indent size)
+
+Auto-detect language from file extension when opening files
+
+Dropdown menu for manual language selection
+
+Syntax Highlighting:
+
+Parse code using tree-sitter to identify tokens (keywords, strings, comments, functions, variables, operators, etc.)
+
+Apply color styling based on token type using tag configuration in text widget
+
+Update highlighting in real-time as user types (with debouncing to avoid lag)
+
+Define separate color schemes for light and dark themes
+
+3. Intelligent Code Completion System
+Trigger Mechanism:
+
+Monitor user typing activity using event listeners
+
+Implement 5-second inactivity timer using debounce pattern:
+
+python
+# When user stops typing for 5 seconds, trigger suggestion
+# Reset timer on each keystroke
+Also trigger on specific characters: ., (, [, space after keywords
+
+ML Model Integration (Local/Offline):
+Since no external APIs are allowed, use local transformer-based models:
+
+Option A - Lightweight Local Models:
+
+Download and integrate Code Llama 7B or DeepSeek Coder 1.3B quantized versions
+
+Use Hugging Face Transformers library with ONNX runtime for CPU inference
+
+Or use Ollama as local inference engine with models like:
+
+deepseek-coder:1.3b (smallest, fastest)
+
+codellama:7b-code (balanced performance)
+
+qwen2.5-coder:7b (efficient, multi-language)
+
+Implementation Steps:
+
+Model Loading:
+
+python
+# Load model at application startup
+# Use quantized models (4-bit/8-bit) to reduce VRAM requirements
+# Cache model in memory for fast inference
+Context Extraction:
+
+Extract code context around cursor position:
+
+Current line content (left of cursor)
+
+Previous 20-50 lines of code
+
+Function/class definitions in current file
+
+Use tree-sitter to parse code structure and extract:
+
+Current scope (inside function, class, etc.)
+
+Imported modules/libraries
+
+Defined variables and functions
+
+Code patterns and formatting style
+
+Prompt Construction:
+
+python
+# Build prompt for code completion model:
+prompt = f"""
+# Language: {current_language}
+# Context:
+{previous_code_lines}
+# Current cursor position (complete this):
+{current_line_prefix}
+"""
+Generate Suggestions:
+
+Pass prompt to local LLM
+
+Set generation parameters:
+
+temperature=0.2 (predictable output)
+
+top_p=0.15 (focused sampling)
+
+max_tokens=100-200 (limit suggestion length)
+
+stop_sequences=['\n\n', '}', ';'] (natural stopping points)
+
+Parse model output to extract clean code suggestion
+
+Handle Various Completion Sizes:
+
+Small completions: Single word, variable names, method calls
+
+Medium completions: Complete lines, function calls with parameters
+
+Large completions: Multi-line code blocks, function implementations, class structures
+
+Dynamically adjust max_tokens based on context (inside function vs. top-level)
+
+Suggestion Display:
+
+Show suggestion as ghost text (grayed-out inline text) at cursor position
+
+Display suggestion without interrupting typing flow
+
+Use distinct styling (light gray, italics) to differentiate from actual code
+
+User Interaction:
+
+TAB key: Accept full suggestion and insert into editor
+
+→ (Right Arrow) or END key: Accept suggestion word-by-word
+
+ESC key: Reject suggestion and dismiss
+
+Continue typing: Auto-dismiss suggestion if user types conflicting character
+
+Suggestion should not block or interfere with normal typing
+
+Performance Optimization:
+
+Run ML inference in separate thread or process to prevent UI freezing
+
+Implement request cancellation if new keystrokes occur during generation
+
+Cache recent suggestions to avoid redundant computations
+
+Limit suggestion frequency (max once per 5 seconds per typing pause)
+
+4. Code Execution Engine
+Execution Strategy:
+
+Use subprocess module to execute code in isolated processes
+
+Create temporary working directory for each execution
+
+Implement 3-second timeout to prevent infinite loops
+
+Capture stdout, stderr, and return codes
+
+Language-Specific Execution:
+
+Python:
+
+python
+subprocess.run(['python', temp_file], capture_output=True, timeout=3)
+JavaScript/Node.js:
+
+python
+subprocess.run(['node', temp_file], capture_output=True, timeout=3)
+Java:
+
+python
+# Compile first, then execute
+subprocess.run(['javac', java_file])
+subprocess.run(['java', class_name], capture_output=True, timeout=3)
+C/C++:
+
+python
+# Compile with gcc/g++
+subprocess.run(['gcc', c_file, '-o', executable])
+subprocess.run([executable], capture_output=True, timeout=3)
+Similar patterns for Go, Rust, PHP, Ruby, etc.
+
+Safety & Isolation:
+
+Execute code in restricted environment (no system modifications)
+
+Validate code before execution (basic syntax check using tree-sitter)
+
+Provide clear error messages for compilation/runtime failures
+
+Kill processes that exceed timeout limit
+
+Output Display:
+
+Stream output to console panel in real-time if possible
+
+Color-code output: regular output (white), errors (red), warnings (yellow)
+
+Show execution time and exit status
+
+Provide "Stop Execution" button to terminate running code
+
+5. Debugging Capabilities
+Basic Debugger Features:
+
+Breakpoint System:
+
+Click on line numbers to set/remove breakpoints (visual indicator: red dot)
+
+Store breakpoint data (file path, line number)
+
+Step-Through Execution:
+
+Use pdb for Python debugging
+
+Implement "Run with Debug" mode that pauses at breakpoints
+
+Show current execution line (highlighted in yellow/green)
+
+Variable Inspection:
+
+Display local and global variables in separate panel during debug session
+
+Show variable values at each breakpoint
+
+Allow variable value modification during debugging
+
+Debug Controls:
+
+Buttons: Start Debug, Step Over, Step Into, Continue, Stop Debug
+
+Keyboard shortcuts for quick debugging
+
+Implementation:
+
+For Python: Integrate with pdb or ipdb
+
+For compiled languages: Use external debuggers (gdb for C/C++) with subprocess integration
+
+For interpreted languages without native debuggers: Implement basic line-by-line execution tracing
+
+6. Additional Smart Features
+Code Awareness Enhancements:
+
+Function/Class Recognition: Use tree-sitter to identify function and class definitions, show in sidebar tree view
+
+Smart Indentation: Auto-indent based on language rules and code context
+
+Bracket/Quote Matching: Auto-complete closing brackets, parentheses, quotes
+
+Code Folding: Collapse/expand functions, classes, loops (clickable markers in line number area)
+
+Error Detection: Basic linting using tree-sitter syntax errors, highlight errors with red underline
+
+Search & Replace:
+
+Find text with regex support
+
+Replace text with preview
+
+Find in multiple files (if file browser added)
+
+File Management:
+
+Support multiple tabs for editing multiple files simultaneously
+
+Recent files list in File menu
+
+Auto-save functionality with configurable intervals
+
+Settings & Customization:
+
+Persistent settings stored in config file (JSON format)
+
+User preferences:
+
+Theme (light/dark)
+
+Font family and size
+
+Tab size and spaces vs. tabs
+
+Auto-save interval
+
+ML model selection (if multiple models supported)
+
+Technical Architecture
+Project Structure:
+
+text
+code_completion_ide/
+├── main.py                 # Entry point, app initialization
+├── gui/
+│   ├── editor.py          # Code editor widget with syntax highlighting
+│   ├── console.py         # Output console widget
+│   ├── menubar.py         # Menu and toolbar creation
+│   └── settings.py        # Settings dialog
+├── engine/
+│   ├── executor.py        # Code execution engine
+│   ├── debugger.py        # Debugging functionality
+│   └── language_config.py # Language configurations
+├── ml/
+│   ├── model_loader.py    # Load and manage ML models
+│   ├── completion.py      # Code completion logic
+│   └── context_extractor.py # Extract code context for AI
+├── parser/
+│   ├── highlighter.py     # Syntax highlighting with tree-sitter
+│   └── analyzer.py        # Code structure analysis
+├── utils/
+│   ├── debounce.py        # Debounce helper for suggestions
+│   └── config.py          # Configuration management
+└── requirements.txt       # Python dependencies
+Dependencies (requirements.txt):
+
+text
+customtkinter>=5.0.0
+tree-sitter>=0.21.0
+tree-sitter-python>=0.21.0
+tree-sitter-javascript>=0.21.0
+tree-sitter-java>=0.21.0
+tree-sitter-cpp>=0.22.0
+tree-sitter-rust>=0.21.0
+tree-sitter-go>=0.21.0
+transformers>=4.30.0
+torch>=2.0.0
+sentencepiece>=0.1.99
+accelerate>=0.20.0
+Or for Ollama-based approach:
+
+text
+customtkinter>=5.0.0
+tree-sitter>=0.21.0
+[tree-sitter language parsers]
+requests>=2.31.0
+Performance Considerations
+Optimization Strategies:
+
+Lazy Loading: Load ML models only when first suggestion is requested
+
+Background Processing: Use threading for ML inference and code execution
+
+Debouncing: Prevent excessive suggestion calls (5-second minimum delay)
+
+Caching: Cache parsed syntax trees and recent completions
+
+Progressive Rendering: Update syntax highlighting in visible viewport only
+
+Efficient Models: Use quantized models (4-bit/8-bit) for faster inference with lower memory
+
+Hardware Requirements:
+
+Minimum: 4GB RAM, dual-core CPU
+
+Recommended: 8GB+ RAM, quad-core CPU, GPU for faster inference (optional)
+
+Model Sizes:
+
+Small models (1-2GB): DeepSeek-Coder 1.3B, Phi-3 Mini
+
+Medium models (4-6GB): Code Llama 7B quantized
+
+Note: Replit environment may have memory limits, prefer smaller models
+
+Error Handling & Edge Cases
+Robust Error Management:
+
+Handle model loading failures (fallback to basic completion)
+
+Timeout handling for long-running code execution
+
+Graceful degradation if ML features unavailable
+
+Validate file operations (read/write permissions)
+
+Handle syntax errors during parsing without crashes
+
+Prevent memory leaks from large files or long sessions
+
+User Feedback:
+
+Show loading indicators during model initialization
+
+Display clear error messages in console
+
+Provide tooltips and help text for features
+
+Status bar updates for background operations
+
+Final Notes for Replit Agent
+Implementation Priority:
+
+Build basic IDE interface with editor and console
+
+Implement syntax highlighting with tree-sitter
+
+Add code execution engine for multiple languages
+
+Integrate local ML model for code completion
+
+Add debounce-based suggestion system (5-second delay)
+
+Implement TAB/ESC user interactions for suggestions
+
+Add debugging features (breakpoints, step-through)
+
+Polish UI/UX and add settings management
+
+Testing Requirements:
+
+Test with files of varying sizes (small snippets to large codebases)
+
+Verify suggestion quality across different languages
+
+Test execution engine with edge cases (infinite loops, syntax errors)
+
+Ensure UI remains responsive during ML inference
+
+Validate cross-platform compatibility
+
+Documentation:
+
+Include README with setup instructions
+
+Document keyboard shortcuts and features
+
+Provide example code files for testing
+
+Comment code thoroughly for maintainability
