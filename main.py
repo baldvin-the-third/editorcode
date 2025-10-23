@@ -23,7 +23,7 @@ class CodeEditorIDE(ctk.CTk):
         self.title("AI Code Editor")
         self.geometry("1200x800")
         
-        self.config = Config()
+        self.app_config = Config()
         self.executor = CodeExecutor(timeout=3)
         self.completion = CodeCompletion()
         self.debouncer = Debouncer(delay=5.0)
@@ -32,7 +32,7 @@ class CodeEditorIDE(ctk.CTk):
         self.current_language = "python"
         self.is_modified = False
         
-        ctk.set_appearance_mode(self.config.get("theme", "dark"))
+        ctk.set_appearance_mode(self.app_config.get("theme", "dark"))
         
         self.setup_ui()
         self.setup_bindings()
@@ -186,7 +186,7 @@ class CodeEditorIDE(ctk.CTk):
                 lang = get_language_from_extension(filepath)
                 self.set_language(lang)
                 
-                self.config.add_recent_file(filepath)
+                self.app_config.add_recent_file(filepath)
                 self.update_title()
                 
                 self.editor.apply_basic_highlighting()
@@ -272,7 +272,7 @@ class CodeEditorIDE(ctk.CTk):
     def set_theme(self, theme):
         """Set application theme"""
         ctk.set_appearance_mode(theme)
-        self.config.set("theme", theme)
+        self.app_config.set("theme", theme)
     
     def update_title(self):
         """Update window title"""
@@ -302,7 +302,7 @@ class CodeEditorIDE(ctk.CTk):
             if not self.ask_save_changes():
                 return
         
-        self.config.set("window_geometry", self.geometry())
+        self.app_config.set("window_geometry", self.geometry())
         self.quit()
 
 def main():

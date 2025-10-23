@@ -11,7 +11,7 @@ class MenuBar:
         self.app = app
         
         self.menubar = tk.Menu(master)
-        master.config(menu=self.menubar)
+        master.configure(menu=self.menubar)
         
         self.create_file_menu()
         self.create_edit_menu()
@@ -50,7 +50,7 @@ class MenuBar:
         run_menu.add_command(label="Run Code", command=self.app.run_code, accelerator="F5")
         run_menu.add_command(label="Stop", command=self.app.stop_execution)
         run_menu.add_separator()
-        run_menu.add_command(label="Clear Console", command=self.app.console.clear)
+        run_menu.add_command(label="Clear Console", command=lambda: self.app.console.clear())
     
     def create_settings_menu(self):
         """Create Settings menu"""

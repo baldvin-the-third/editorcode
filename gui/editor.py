@@ -51,12 +51,13 @@ class CodeEditor(ctk.CTkTextbox):
     
     def configure_tags(self):
         """Configure text tags for syntax highlighting"""
-        self.tag_configure("suggestion", foreground="#7F8C8D", font=("Consolas", 12, "italic"))
-        self.tag_configure("keyword", foreground="#FF6B6B")
-        self.tag_configure("string", foreground="#4ECDC4")
-        self.tag_configure("comment", foreground="#95A5A6")
-        self.tag_configure("function", foreground="#F7DC6F")
-        self.tag_configure("number", foreground="#BB8FCE")
+        textbox = self._textbox
+        textbox.tag_configure("suggestion", foreground="#7F8C8D", font=("Consolas", 12, "italic"))
+        textbox.tag_configure("keyword", foreground="#FF6B6B")
+        textbox.tag_configure("string", foreground="#4ECDC4")
+        textbox.tag_configure("comment", foreground="#95A5A6")
+        textbox.tag_configure("function", foreground="#F7DC6F")
+        textbox.tag_configure("number", foreground="#BB8FCE")
     
     def handle_tab(self, event):
         """Handle tab key - accept suggestion or insert spaces"""
